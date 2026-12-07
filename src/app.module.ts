@@ -24,6 +24,7 @@ import { AlertasModule } from './alertas/alertas.module';
         database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
         synchronize: false,
+ssl: { rejectUnauthorized: false },
       }),
     }),
     AuthModule,
