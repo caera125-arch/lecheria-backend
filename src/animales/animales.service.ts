@@ -4,12 +4,18 @@ import { Repository, ILike } from 'typeorm';
 import { Animal } from './animal.entity';
 import { CrearAnimalDto } from './dto/crear-animal.dto';
 import { ActualizarAnimalDto } from './dto/actualizar-animal.dto';
+import { Lactancia } from '../produccion/lactancia.entity'; // <-- NUEVO
+import { ProduccionLeche } from '../produccion/produccion.entity'; // <-- NUEVO
 
 @Injectable()
 export class AnimalesService {
   constructor(
     @InjectRepository(Animal)
     private animalesRepo: Repository<Animal>,
+    @InjectRepository(Lactancia) // <-- NUEVO
+    private lactanciaRepo: Repository<Lactancia>,
+    @InjectRepository(ProduccionLeche) // <-- NUEVO
+    private produccionRepo: Repository<ProduccionLeche>,
   ) {}
 
   async crear(dto: CrearAnimalDto, fincaId: number): Promise<Animal> {
@@ -51,6 +57,33 @@ export class AnimalesService {
 
   async actualizar(id: number, dto: ActualizarAnimalDto, fincaId: number): Promise<Animal> {
     const animal = await this.buscarPorId(id, fincaId);
+    
+    // LÓGICA DE CIERRE DE LACTANCIA: Si cambia a 'seca'
+    if (dto.estado === 'seca' && animal.estado !== 'seca') {
+      const producciones = await this.produccionRepo.find({
+        where: { animalId: id },
+        order: { fecha: 'ASC' }
+      });
+
+      if (producciones.length > 0) {
+        const fechaInicio = producciones[0].fecha;
+        const fechaFin = new Date().toISOString().split('T')[0];
+        const totalLitros = producciones.reduce((sum, p) => sum + Number(p.litros), 0);
+        const dias = producciones.length; // Aproximación de días
+        const promedio = totalLitros / dias;
+
+        const nuevaLactancia = this.lactanciaRepo.create({
+          animalId: id,
+          fechaInicio: fechaInicio,
+          fechaFin: fechaFin,
+          litrosTotales: totalLitros,
+          promedioDiario: promedio,
+        });
+        await this.lactanciaRepo.save(nuevaLactancia);
+        console.log(`Lactancia cerrada y guardada para el animal ${id}`);
+      }
+    }
+
     Object.assign(animal, dto);
     return this.animalesRepo.save(animal);
   }

@@ -3,12 +3,15 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+
+// Módulos de la App
 import { AuthModule } from './auth/auth.module';
 import { AnimalesModule } from './animales/animales.module';
 import { ProduccionModule } from './produccion/produccion.module';
 import { SanidadModule } from './sanidad/sanidad.module';
 import { ReproduccionModule } from './reproduccion/reproduccion.module';
 import { AlertasModule } from './alertas/alertas.module';
+import { IaModule } from './ia/ia.module'; // <-- IMPORTANTE: Módulo de IA
 
 @Module({
   imports: [
@@ -24,7 +27,7 @@ import { AlertasModule } from './alertas/alertas.module';
         database: config.get<string>('DB_NAME'),
         autoLoadEntities: true,
         synchronize: false,
-ssl: { rejectUnauthorized: false },
+        ssl: { rejectUnauthorized: false }, // Necesario para Neon
       }),
     }),
     AuthModule,
@@ -33,6 +36,7 @@ ssl: { rejectUnauthorized: false },
     SanidadModule,
     ReproduccionModule,
     AlertasModule,
+    IaModule, // <-- IMPORTANTE: Registrado aquí
   ],
   controllers: [AppController],
   providers: [AppService],
