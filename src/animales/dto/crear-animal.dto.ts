@@ -27,7 +27,7 @@ export class CrearAnimalDto {
   pesoActual?: number;
 
   @IsOptional()
-  @IsIn(['activa', 'seca', 'vendida', 'muerta', 'novilla', 'ternera'])
+  @IsIn(['activa', 'seca', 'vendida', 'muerta', 'novilla', 'ternera', 'ternero'])
   estado?: string;
 
   @IsOptional()
@@ -41,4 +41,13 @@ export class CrearAnimalDto {
   @IsOptional()
   @IsNumber()
   padreId?: number;
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  padre?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  madre?: string;
 }

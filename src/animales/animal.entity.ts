@@ -35,6 +35,12 @@ export class Animal {
   @Column({ name: 'padre_id', nullable: true })
   padreId: number;
 
+  @Column({ length: 150, nullable: true })
+  padre: string;
+
+  @Column({ length: 150, nullable: true })
+  madre: string;
+
   @Column({ name: 'finca_id' })
   fincaId: number;
 
